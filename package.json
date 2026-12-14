@@ -1,6 +1,6 @@
 {
   "name": "@farryq/s3guard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency local Cloud Object Storage (AWS S3 / GCS / R2) SDK & Policy security auditor — catches public-read ACLs, Principal: * policies, long presigned URLs, wildcard CORS & plaintext HTTP endpoints in CI.",
   "type": "module",
   "license": "MIT",

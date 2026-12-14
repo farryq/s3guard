@@ -33,7 +33,13 @@ export function lintStorageSource(content: string, fileLabel = "storage.ts"): Fi
     if (/\bendpoint\s*[:=]\s*['"]http:\/\/(?!localhost|127\.0\.0\.1)/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "S3G005-HTTP-STORAGE-ENDPOINT", severity: "high", message: "Object storage client connects over unencrypted HTTP.", fix: "Switch storage endpoint to https://." });
     }
-    if (/"Action"\s*:\s*(?:"s3:\*"|\[\s*"s3:\*"\s*\])/i.test(raw)) {
+        if (/new\s+PutObjectCommand\s*\(/.test(raw) && !/ServerSideEncryption/i.test(content)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "S3G007-MISSING-PUT-ENCRYPTION", severity: "medium", message: "PutObjectCommand omits ServerSideEncryption (AES256 or aws:kms).", fix: 'Set ServerSideEncryption: "AES256" or "aws:kms" (or enforce default bucket encryption).' });
+    }
+    if (/\bforcePathStyle\s*:\s*true\b/.test(raw) && /http:\/\//i.test(content)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "S3G008-INSECURE-PATH-STYLE-HTTP", severity: "medium", message: "forcePathStyle: true combined with plaintext HTTP endpoint risks credential interception.", fix: "Use TLS (https://) even for S3-compatible MinIO/R2 endpoints." });
+    }
+if (/"Action"\s*:\s*(?:"s3:\*"|\[\s*"s3:\*"\s*\])/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "S3G006-WILDCARD-S3-ACTION", severity: "high", message: 'IAM/bucket policy grants broad "s3:*" wildcard action.', fix: "Grant least-privilege actions only (e.g. s3:GetObject, s3:PutObject)." });
     }
   });
