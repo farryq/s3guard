@@ -1,0 +1,19 @@
+{
+  "name": "@farryq/s3guard",
+  "version": "0.1.0",
+  "description": "Zero-dependency local Cloud Object Storage (AWS S3 / GCS / R2) SDK & Policy security auditor — catches public-read ACLs, Principal: * policies, long presigned URLs, wildcard CORS & plaintext HTTP endpoints in CI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": { "type": "git", "url": "git+https://github.com/farryq/s3guard.git" },
+  "homepage": "https://github.com/farryq/s3guard#readme",
+  "bugs": { "url": "https://github.com/farryq/s3guard/issues" },
+  "keywords": ["s3", "aws", "cloud-storage", "gcs", "r2", "security", "devsecops", "sarif", "linter", "cli"],
+  "bin": { "s3guard": "dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.0.0" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^22.10.2", "tsup": "^8.3.5", "typescript": "^5.7.2", "vitest": "^3.0.4" }
+}
