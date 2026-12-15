@@ -77,6 +77,37 @@ export function auditPath(targetPath: string): AuditReport {
   return buildReport(findings, files.length);
 }
 
+export function generateLeastPrivilegePolicy(
+  bucketName: string,
+  roleArn: string,
+  actions: string[] = ["s3:GetObject", "s3:PutObject"]
+): string {
+  return JSON.stringify(
+    {
+      Version: "2012-10-17",
+      Statement: [
+        {
+          Sid: "EnforceTLSOnly",
+          Effect: "Deny",
+          Principal: { AWS: roleArn },
+          Action: "s3:GetObject",
+          Resource: `arn:aws:s3:::${bucketName}/*`,
+          Condition: { Bool: { "aws:SecureTransport": "false" } },
+        },
+        {
+          Sid: "AllowAppRoleLeastPrivilege",
+          Effect: "Allow",
+          Principal: { AWS: roleArn },
+          Action: actions,
+          Resource: `arn:aws:s3:::${bucketName}/*`,
+        },
+      ],
+    },
+    null,
+    2
+  );
+}
+
 export function buildDemoReport(): AuditReport {
   const demo = `const client = new S3Client({ endpoint: "http://s3.internal.example.com" });
 await client.send(new PutObjectCommand({ Bucket: "docs", Key: "a.pdf", ACL: "public-read" }));
